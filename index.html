@@ -1,0 +1,1265 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>NXT Code Editor</title>
+    <meta name="description" content="NXT Code Editor — a polished, mobile-first browser code editor inspired by VS Code, powered by Monaco Editor with Emmet, language-aware autocomplete, color previews, and live preview." />
+    <meta property="og:title" content="NXT Code Editor" />
+    <meta property="og:description" content="NXT Code Editor — a polished, mobile-first browser code editor inspired by VS Code, powered by Monaco Editor with Emmet, language-aware autocomplete, color previews, and live preview." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#1F1F1F" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/nxt-icon-180.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div id="nxt-startup-splash" class="nxt-startup-splash" role="status" aria-live="polite">
+      <div class="nxt-splash-brand"><img src="/assets/nxt-logo.png" alt="" /><span>NXT Code</span></div>
+      <div class="nxt-splash-progress"><span></span></div>
+      <p>Preparing your workspace…</p>
+    </div>
+    <div id="app" class="app-shell">
+      <!-- Top Navigation Bar -->
+      <header class="topbar" role="banner">
+        <div class="topbar-left">
+          <button
+            type="button"
+            id="mobile-menu-btn"
+            class="icon-btn mobile-only"
+            aria-label="Toggle workspace sidebar"
+            aria-expanded="false"
+            aria-controls="side-panel"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+
+          <div class="brand" id="nxt-brand-toggle" role="button" tabindex="0" aria-label="Toggle NXT Code fullscreen mode" aria-pressed="false" title="Toggle fullscreen / distraction-free mode">
+            <img
+              class="brand-logo-img"
+              src="/assets/nxt-logo.png"
+              alt="NXT Code logo"
+              width="22"
+              height="22"
+              decoding="async"
+            />
+            <span class="brand-name brand-full">NXT Code</span>
+            <span class="brand-name brand-short">NXT Code</span>
+          </div>
+
+          <nav class="menubar" aria-label="Editor menus">
+            <div class="menu-root" data-menu="file">
+              <button type="button" class="menu-trigger" aria-haspopup="menu" aria-expanded="false">File</button>
+              <div class="menu-dropdown" role="menu"></div>
+            </div>
+            <div class="menu-root" data-menu="edit">
+              <button type="button" class="menu-trigger" aria-haspopup="menu" aria-expanded="false">Edit</button>
+              <div class="menu-dropdown" role="menu"></div>
+            </div>
+            <div class="menu-root" data-menu="view">
+              <button type="button" class="menu-trigger" aria-haspopup="menu" aria-expanded="false">View</button>
+              <div class="menu-dropdown" role="menu"></div>
+            </div>
+            <div class="menu-root" data-menu="run">
+              <button type="button" class="menu-trigger" aria-haspopup="menu" aria-expanded="false">Run</button>
+              <div class="menu-dropdown" role="menu"></div>
+            </div>
+            <div class="menu-root" data-menu="settings">
+              <button type="button" class="menu-trigger" aria-haspopup="menu" aria-expanded="false">Settings</button>
+              <div class="menu-dropdown" role="menu"></div>
+            </div>
+          </nav>
+        </div>
+
+        <div class="topbar-center">
+          <button type="button" class="active-file-pill" id="active-file-display" title="Quick Open file (Ctrl+P)" aria-label="Open file switcher (Ctrl+P)">
+            <span id="active-file-path" class="active-file-path">My Project / index.html</span>
+            <span id="active-file-dirty" class="active-file-dirty" hidden aria-label="Unsaved changes"></span>
+          </button>
+        </div>
+
+        <div class="topbar-right">
+          <div id="nxt-ext-toolbar-slot" class="nxt-ext-toolbar-slot" hidden></div>
+          <button type="button" id="mobile-actions-btn" class="icon-btn mobile-only" title="Editor actions" aria-label="More editor actions" aria-haspopup="menu" aria-expanded="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="5" r="1.4" fill="currentColor"></circle>
+              <circle cx="12" cy="12" r="1.4" fill="currentColor"></circle>
+              <circle cx="12" cy="19" r="1.4" fill="currentColor"></circle>
+            </svg>
+          </button>
+
+          <button type="button" id="btn-save" class="topbar-btn topbar-btn-secondary" title="Save current file (Ctrl+S)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+              <polyline points="17 21 17 13 7 13 7 21"></polyline>
+              <polyline points="7 3 7 8 15 8"></polyline>
+            </svg>
+            <span class="btn-label">Save</span>
+          </button>
+
+          <button type="button" id="btn-run" class="topbar-btn topbar-btn-primary btn-run-hold" title="Tap for full-screen preview · Hold 3s for floating preview" aria-label="Run preview (tap for full-screen, hold 3 seconds for floating preview)">
+            <span class="run-btn-ring-wrap" aria-hidden="true">
+              <svg class="run-hold-ring" viewBox="0 0 28 28" width="22" height="22">
+                <circle class="run-hold-ring-track" cx="14" cy="14" r="11" fill="none" stroke-width="2.4"></circle>
+                <circle class="run-hold-ring-progress" id="run-hold-progress" cx="14" cy="14" r="11" fill="none" stroke-width="2.4" stroke-dasharray="69.115" stroke-dashoffset="69.115"></circle>
+              </svg>
+              <svg class="run-btn-icon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="7 4 20 12 7 20 7 4"></polygon>
+              </svg>
+            </span>
+            <span class="btn-label">Run</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main IDE Workspace -->
+      <div class="workspace">
+        <!-- Left Activity Rail (5 Core Sections + Extension Buttons) -->
+        <aside class="activity-bar" aria-label="Workspace tools">
+          <div class="activity-group">
+            <button type="button" class="activity-btn is-active" data-panel="explorer" title="Explorer" aria-label="Explorer" aria-pressed="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="8" y1="13" x2="16" y2="13"></line>
+                <line x1="8" y1="17" x2="13" y2="17"></line>
+              </svg>
+            </button>
+
+            <button type="button" class="activity-btn" data-panel="search" title="Search" aria-label="Search" aria-pressed="false">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+              </svg>
+            </button>
+
+            <button type="button" class="activity-btn" data-panel="extensions" title="Extensions" aria-label="Extensions" aria-pressed="false">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                <path d="M17.5 14v7M14 17.5h7"></path>
+              </svg>
+            </button>
+
+            <div id="nxt-ext-activity-slot" class="nxt-ext-activity-slot"></div>
+          </div>
+
+          <div class="activity-group activity-group-bottom">
+            <button type="button" class="activity-btn" data-panel="settings" title="Settings" aria-label="Settings" aria-pressed="false">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+            </button>
+          </div>
+        </aside>
+
+        <!-- Mobile Backdrop -->
+        <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+
+        <!-- Side Panel -->
+        <aside id="side-panel" class="side-panel" aria-label="Workspace sidebar">
+          <!-- Explorer View -->
+          <section id="panel-explorer" class="panel-view is-active">
+            <div class="panel-header">
+              <h2 class="panel-title">Explorer</h2>
+              <div class="panel-actions">
+                <button type="button" id="btn-new-file" class="icon-btn-sm" title="New file (Ctrl+N)" aria-label="New file">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="12" y1="18" x2="12" y2="12"></line>
+                    <line x1="9" y1="15" x2="15" y2="15"></line>
+                  </svg>
+                </button>
+                <button type="button" id="btn-new-folder" class="icon-btn-sm" title="New folder" aria-label="New folder">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                    <line x1="12" y1="11" x2="12" y2="17"></line>
+                    <line x1="9" y1="14" x2="15" y2="14"></line>
+                  </svg>
+                </button>
+                <button type="button" id="btn-import-files" class="icon-btn-sm" title="Import files (Ctrl+O)" aria-label="Import files">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                  </svg>
+                </button>
+                <button type="button" id="btn-download-zip" class="icon-btn-sm" title="Download project as ZIP" aria-label="Download project as ZIP">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                </button>
+                <button type="button" id="btn-collapse-all" class="icon-btn-sm" title="Collapse folders" aria-label="Collapse all folders">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="4 14 10 14 10 20"></polyline>
+                    <polyline points="20 10 14 10 14 4"></polyline>
+                    <line x1="14" y1="10" x2="21" y2="3"></line>
+                    <line x1="3" y1="21" x2="10" y2="14"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div id="file-tree-dropzone" class="file-tree-wrapper">
+              <div id="file-tree" class="file-tree" role="tree" aria-label="Project files"></div>
+              <div class="drop-overlay" id="drop-overlay" hidden>
+                <span>Drop files to import</span>
+              </div>
+            </div>
+
+            <div class="explorer-footer">
+              <button type="button" id="btn-export-current" class="subtle-link-btn">Export active file</button>
+              <span class="meta-sep" aria-hidden="true">·</span>
+              <button type="button" id="btn-storage-info" class="subtle-link-btn">Local storage</button>
+            </div>
+          </section>
+
+          <!-- Search View -->
+          <section id="panel-search" class="panel-view">
+            <div class="panel-header">
+              <h2 class="panel-title">Search</h2>
+              <div class="panel-actions">
+                <button type="button" id="btn-search-clear" class="icon-btn-sm" title="Clear search" aria-label="Clear search">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="search-controls">
+              <div class="search-input-box">
+                <input
+                  type="text"
+                  id="search-input"
+                  class="search-input"
+                  placeholder="Search in project..."
+                  autocomplete="off"
+                  spellcheck="false"
+                  aria-label="Search across project files"
+                />
+                <button
+                  type="button"
+                  id="btn-search-case"
+                  class="search-flag-btn"
+                  title="Match case"
+                  aria-label="Match case"
+                  aria-pressed="false"
+                >Aa</button>
+                <button
+                  type="button"
+                  id="btn-search-word"
+                  class="search-flag-btn"
+                  title="Match whole word"
+                  aria-label="Match whole word"
+                  aria-pressed="false"
+                >ab</button>
+                <button
+                  type="button"
+                  id="btn-search-regex"
+                  class="search-flag-btn"
+                  title="Use regular expression"
+                  aria-label="Use regular expression"
+                  aria-pressed="false"
+                >.*</button>
+              </div>
+              <div class="search-replace-box">
+                <input
+                  type="text"
+                  id="search-replace-input"
+                  class="search-input"
+                  placeholder="Replace with..."
+                  autocomplete="off"
+                  spellcheck="false"
+                  aria-label="Replace text"
+                />
+                <button type="button" id="btn-search-replace-one" class="search-flag-btn search-replace-btn" title="Replace in active file">1</button>
+                <button type="button" id="btn-search-replace-all" class="search-flag-btn search-replace-btn" title="Replace all across project">All</button>
+              </div>
+              <div id="search-summary" class="search-summary">Type to search across all project files.</div>
+            </div>
+
+            <div id="search-results" class="search-results" role="region" aria-label="Search results"></div>
+          </section>
+
+          <!-- NXT Extensions Library (.nxt packages) -->
+          <section id="panel-extensions" class="panel-view">
+            <div class="panel-header">
+              <h2 class="panel-title">Extensions</h2>
+            </div>
+            <input type="file" id="nxt-ext-file-input" accept=".nxt,.zip" hidden aria-label="Import .nxt extension package" />
+            <div id="extensions-body" class="ide-panel-body nxt-ext-body"></div>
+          </section>
+
+          <!-- Dynamic host for enabled extension sidebar panels -->
+          <div id="nxt-ext-panels-slot"></div>
+
+          <!-- Settings View -->
+          <section id="panel-settings" class="panel-view">
+            <div class="panel-header">
+              <h2 class="panel-title">Settings</h2>
+            </div>
+
+            <div class="settings-body">
+              <div class="settings-group">
+                <h3 class="settings-heading">Editor</h3>
+
+                <label class="setting-row">
+                  <span class="setting-label">Font family</span>
+                  <select id="setting-font-family" class="setting-select">
+                    <option value="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">JetBrains Mono</option>
+                    <option value="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace">System Mono</option>
+                    <option value="'Fira Code', 'JetBrains Mono', ui-monospace, monospace">Fira Code</option>
+                    <option value="Consolas, 'Courier New', monospace">Consolas</option>
+                  </select>
+                </label>
+
+                <label class="setting-row">
+                  <span class="setting-label">Font size</span>
+                  <select id="setting-font-size" class="setting-select">
+                    <option value="12">12 px</option>
+                    <option value="13">13 px</option>
+                    <option value="14">14 px</option>
+                    <option value="15">15 px</option>
+                    <option value="16">16 px</option>
+                    <option value="18">18 px</option>
+                  </select>
+                </label>
+
+                <label class="setting-row">
+                  <span class="setting-label">Line height</span>
+                  <select id="setting-line-height" class="setting-select">
+                    <option value="0">Auto</option>
+                    <option value="18">18 px</option>
+                    <option value="20">20 px</option>
+                    <option value="22">22 px</option>
+                    <option value="24">24 px</option>
+                    <option value="28">28 px</option>
+                  </select>
+                </label>
+
+                <label class="setting-row">
+                  <span class="setting-label">Tab size</span>
+                  <select id="setting-tab-size" class="setting-select">
+                    <option value="2">2 spaces</option>
+                    <option value="4">4 spaces</option>
+                    <option value="8">8 spaces</option>
+                  </select>
+                </label>
+
+                <label class="setting-row">
+                  <span class="setting-label">Indentation</span>
+                  <select id="setting-indent-mode" class="setting-select">
+                    <option value="spaces">Spaces</option>
+                    <option value="tabs">Tabs</option>
+                  </select>
+                </label>
+
+                <label class="setting-row">
+                  <span class="setting-label">Line numbers</span>
+                  <select id="setting-line-numbers" class="setting-select">
+                    <option value="on">On</option>
+                    <option value="relative">Relative</option>
+                    <option value="off">Off</option>
+                  </select>
+                </label>
+
+                <label class="setting-row">
+                  <span class="setting-label">Auto indent</span>
+                  <select id="setting-auto-indent" class="setting-select">
+                    <option value="full">Full</option>
+                    <option value="brackets">Brackets</option>
+                    <option value="keep">Keep</option>
+                    <option value="none">None</option>
+                  </select>
+                </label>
+
+                <label class="setting-toggle">
+                  <span>Word wrap</span>
+                  <input type="checkbox" id="setting-word-wrap" />
+                </label>
+
+                <label class="setting-toggle">
+                  <span>Show minimap</span>
+                  <input type="checkbox" id="setting-minimap" />
+                </label>
+
+                <label class="setting-toggle">
+                  <span>Sticky scroll</span>
+                  <input type="checkbox" id="setting-sticky-scroll" />
+                </label>
+
+                <label class="setting-toggle">
+                  <span>Font ligatures</span>
+                  <input type="checkbox" id="setting-ligatures" />
+                </label>
+
+                <label class="setting-toggle">
+                  <span>Bracket pair colorization</span>
+                  <input type="checkbox" id="setting-bracket-color" />
+                </label>
+
+                <label class="setting-toggle">
+                  <span>Auto-closing brackets</span>
+                  <input type="checkbox" id="setting-auto-close" />
+                </label>
+
+                <label class="setting-toggle">
+                  <span>Auto-closing quotes</span>
+                  <input type="checkbox" id="setting-auto-quotes" />
+                </label>
+
+                <label class="setting-toggle">
+                  <span>Auto-close HTML tags</span>
+                  <input type="checkbox" id="setting-auto-tag" />
+                </label>
+
+                <label class="setting-toggle">
+                  <span>Inline color previews</span>
+                  <input type="checkbox" id="setting-color-previews" />
+                </label>
+
+                <label class="setting-toggle">
+                  <span>Format on paste</span>
+                  <input type="checkbox" id="setting-format-paste" />
+                </label>
+
+                <label class="setting-toggle">
+                  <span>Format on save</span>
+                  <input type="checkbox" id="setting-format-save" />
+                </label>
+              </div>
+
+              <div class="settings-group">
+                <h3 class="settings-heading">Appearance</h3>
+
+                <label class="setting-row">
+                  <span class="setting-label">Theme</span>
+                  <select id="setting-theme" class="setting-select">
+                    <option value="dark">Dark (Default)</option>
+                    <option value="light">Light</option>
+                    <option value="high-contrast">High Contrast</option>
+                  </select>
+                </label>
+
+                <label class="setting-row">
+                  <span class="setting-label">Font rendering</span>
+                  <select id="setting-font-rendering" class="setting-select">
+                    <option value="smooth">Antialiased</option>
+                    <option value="crisp">Subpixel / Crisp</option>
+                  </select>
+                </label>
+
+                <label class="setting-row">
+                  <span class="setting-label">Editor background</span>
+                  <select id="setting-editor-bg" class="setting-select">
+                    <option value="default">Theme Default</option>
+                    <option value="oled">Deep Contrast</option>
+                    <option value="soft">Soft Tint</option>
+                  </select>
+                </label>
+
+                <label class="setting-toggle">
+                  <span>Show sidebar</span>
+                  <input type="checkbox" id="setting-sidebar-visible" />
+                </label>
+
+                <label class="setting-toggle">
+                  <span>Show symbols toolbar</span>
+                  <input type="checkbox" id="setting-symbols-bar" />
+                </label>
+
+                <label class="setting-toggle">
+                  <span>Show multi-cursor toolbar</span>
+                  <input type="checkbox" id="setting-multicursor-bar" />
+                </label>
+              </div>
+
+              <div class="settings-group">
+                <h3 class="settings-heading">Autocomplete</h3>
+
+                <label class="setting-toggle">
+                  <span>Enable suggestions</span>
+                  <input type="checkbox" id="setting-autocomplete-enabled" />
+                </label>
+
+                <label class="setting-toggle">
+                  <span>Auto suggestions on typing</span>
+                  <input type="checkbox" id="setting-auto-suggestions" />
+                </label>
+
+                <label class="setting-toggle">
+                  <span>Snippet suggestions</span>
+                  <input type="checkbox" id="setting-snippet-suggestions" />
+                </label>
+
+                <label class="setting-toggle">
+                  <span>Parameter hints</span>
+                  <input type="checkbox" id="setting-parameter-hints" />
+                </label>
+
+                <label class="setting-toggle">
+                  <span>Quick suggestions</span>
+                  <input type="checkbox" id="setting-quick-suggestions" />
+                </label>
+              </div>
+
+              <div class="settings-group">
+                <h3 class="settings-heading">Files</h3>
+
+                <label class="setting-toggle">
+                  <span>Auto-save after pause</span>
+                  <input type="checkbox" id="setting-auto-save" />
+                </label>
+
+                <label class="setting-row">
+                  <span class="setting-label">Default file type</span>
+                  <select id="setting-default-file-type" class="setting-select">
+                    <option value="html">.html</option>
+                    <option value="css">.css</option>
+                    <option value="js">.js</option>
+                    <option value="ts">.ts</option>
+                    <option value="json">.json</option>
+                    <option value="py">.py</option>
+                    <option value="md">.md</option>
+                    <option value="txt">.txt</option>
+                  </select>
+                </label>
+
+                <label class="setting-toggle">
+                  <span>Compact file explorer</span>
+                  <input type="checkbox" id="setting-explorer-compact" />
+                </label>
+
+                <div class="setting-row">
+                  <span class="setting-label">Recent files</span>
+                  <button type="button" id="btn-settings-recent-files" class="subtle-link-btn">Open list</button>
+                </div>
+              </div>
+
+              <div class="settings-group">
+                <h3 class="settings-heading">Preview</h3>
+
+                <label class="setting-toggle">
+                  <span>Live preview enabled</span>
+                  <input type="checkbox" id="setting-live-preview" />
+                </label>
+
+                <label class="setting-toggle">
+                  <span>Auto-refresh preview</span>
+                  <input type="checkbox" id="setting-preview-auto" />
+                </label>
+
+                <label class="setting-row">
+                  <span class="setting-label">Preview orientation</span>
+                  <select id="setting-preview-orientation" class="setting-select">
+                    <option value="desktop">Full / Desktop</option>
+                    <option value="mobile">Mobile (390px)</option>
+                  </select>
+                </label>
+
+                <label class="setting-toggle">
+                  <span>Show console by default</span>
+                  <input type="checkbox" id="setting-preview-console-default" />
+                </label>
+              </div>
+
+              <div class="settings-group">
+                <h3 class="settings-heading">Browser Storage</h3>
+                <div class="storage-card">
+                  <div class="storage-row">
+                    <span>Workspace usage</span>
+                    <span id="settings-storage-value" class="tabular">0 KB / 5,120 KB</span>
+                  </div>
+                  <div class="storage-bar">
+                    <div id="settings-storage-fill" class="storage-bar-fill"></div>
+                  </div>
+                  <p class="storage-note">
+                    NXT Code Editor saves files in your browser's localStorage (typically ~5 MB). Export or download a ZIP archive regularly for backups.
+                  </p>
+                </div>
+
+                <div class="settings-actions">
+                  <button type="button" id="btn-settings-zip" class="action-btn">Download Project ZIP</button>
+                  <button type="button" id="btn-settings-reset" class="action-btn action-btn-danger">Reset Default Project</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </aside>
+
+        <!-- Sidebar Resizer -->
+        <div id="resizer-sidebar" class="resizer resizer-vertical" role="separator" aria-orientation="vertical" aria-label="Resize sidebar"></div>
+
+        <!-- Editor Stage -->
+        <main class="editor-stage" id="editor-stage">
+          <!-- Editor View -->
+          <div class="editor-column" id="editor-column">
+            <div class="tab-bar-wrapper">
+              <div id="tab-bar" class="tab-bar" role="tablist" aria-label="Open files"></div>
+              <div class="tab-bar-actions">
+                <button type="button" id="btn-undo-tab" class="icon-btn-sm" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 7v6h6"></path>
+                    <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path>
+                  </svg>
+                </button>
+                <button type="button" id="btn-redo-tab" class="icon-btn-sm" title="Redo (Ctrl+Y / Ctrl+Shift+Z)" aria-label="Redo" disabled>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 7v6h-6"></path>
+                    <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"></path>
+                  </svg>
+                </button>
+                <button type="button" id="btn-toggle-console-tab" class="icon-btn-sm" title="Toggle console panel (Ctrl+`)" aria-label="Toggle console panel">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="4 17 10 11 4 5"></polyline>
+                    <line x1="12" y1="19" x2="20" y2="19"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <nav id="breadcrumb-bar" class="breadcrumb-bar" aria-label="File breadcrumb"></nav>
+
+            <div class="editor-mount-wrap" id="editor-mount-wrap">
+              <div id="nxt-editor-watermark" class="nxt-editor-watermark" data-wm-state="empty" aria-hidden="true">
+                <img
+                  src="/assets/nxt-watermark.png"
+                  alt=""
+                  class="nxt-watermark-img"
+                  draggable="false"
+                  decoding="async"
+                />
+              </div>
+              <div id="monaco-container" class="monaco-container"></div>
+              <div id="image-asset-viewer" class="image-asset-viewer" hidden>
+                <div class="image-asset-card">
+                  <img id="image-asset-preview" src="" alt="Project image asset preview" />
+                  <div id="image-asset-meta" class="image-asset-meta"></div>
+                </div>
+              </div>
+
+              <!-- Real Draggable Touch Selection Handles (shown on touch screens whenever text is selected) -->
+              <div id="sel-handle-start" class="sel-handle sel-handle-start" role="slider" aria-label="Drag to adjust selection start" tabindex="-1" hidden>
+                <span class="sel-handle-knob" aria-hidden="true"></span>
+              </div>
+              <div id="sel-handle-end" class="sel-handle sel-handle-end" role="slider" aria-label="Drag to adjust selection end" tabindex="-1" hidden>
+                <span class="sel-handle-knob" aria-hidden="true"></span>
+              </div>
+
+              <!-- Long-Press Line-Number Action Menu -->
+              <div id="line-action-menu" class="line-action-menu" role="menu" aria-label="Line selection actions" hidden>
+                <button type="button" class="line-action-btn" data-line-action="selectLine">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="14" y2="17"></line></svg>
+                  <span>Select Line</span>
+                </button>
+                <button type="button" class="line-action-btn" data-line-action="selectNextLine">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+                  <span>Select Next Line</span>
+                </button>
+                <button type="button" class="line-action-btn" data-line-action="selectMultipleLines">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="4" rx="1"></rect><rect x="4" y="10" width="16" height="4" rx="1"></rect><rect x="4" y="16" width="16" height="4" rx="1"></rect></svg>
+                  <span>Select Multiple Lines</span>
+                </button>
+              </div>
+
+              <!-- Custom Floating Selection Toolbar (compact SVG icons + labels inside scroll bar) -->
+              <div id="selection-toolbar" class="selection-toolbar" role="toolbar" aria-label="Text selection actions" hidden>
+                <button type="button" class="sel-tool-btn" data-sel-action="cut" title="Cut (Ctrl+X)" aria-label="Cut">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><line x1="20" y1="4" x2="8.12" y2="15.88"></line><line x1="14.47" y1="14.48" x2="20" y2="20"></line><line x1="8.12" y1="8.12" x2="12" y2="12"></line></svg>
+                  <span>Cut</span>
+                </button>
+                <button type="button" class="sel-tool-btn" data-sel-action="copy" title="Copy (Ctrl+C)" aria-label="Copy">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                  <span>Copy</span>
+                </button>
+                <button type="button" class="sel-tool-btn" data-sel-action="paste" title="Paste (Ctrl+V)" aria-label="Paste">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1"></rect></svg>
+                  <span>Paste</span>
+                </button>
+                <span class="sel-tool-sep" aria-hidden="true"></span>
+                <button type="button" class="sel-tool-btn" data-sel-action="selectAll" title="Select All (Ctrl+A)" aria-label="Select All">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="3 2"></rect><line x1="7" y1="9" x2="17" y2="9"></line><line x1="7" y1="13" x2="17" y2="13"></line><line x1="7" y1="17" x2="13" y2="17"></line></svg>
+                  <span>All</span>
+                </button>
+                <button type="button" class="sel-tool-btn" data-sel-action="selectLine" title="Select Full Line (Ctrl+L)" aria-label="Select Line">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="18" height="6" rx="1.5"></rect><line x1="7" y1="5" x2="17" y2="5" opacity="0.5"></line><line x1="7" y1="19" x2="17" y2="19" opacity="0.5"></line></svg>
+                  <span>Line</span>
+                </button>
+                <button type="button" class="sel-tool-btn" data-sel-action="delete" title="Delete Selection" aria-label="Delete">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
+                  <span>Delete</span>
+                </button>
+                <span class="sel-tool-sep" aria-hidden="true"></span>
+                <button type="button" class="sel-tool-btn" data-sel-action="comment" title="Toggle Comment (Ctrl+/)" aria-label="Comment">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                  <span>Comment</span>
+                </button>
+                <button type="button" class="sel-tool-btn" data-sel-action="duplicate" title="Duplicate (Shift+Alt+Down)" aria-label="Duplicate">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"></rect><path d="M4 16V4a2 2 0 0 1 2-2h12"></path><line x1="14.5" y1="11.5" x2="14.5" y2="17.5"></line><line x1="11.5" y1="14.5" x2="17.5" y2="14.5"></line></svg>
+                  <span>Duplicate</span>
+                </button>
+                <span class="sel-tool-sep" aria-hidden="true"></span>
+                <button type="button" class="sel-tool-btn" data-sel-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"></path><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path></svg>
+                  <span>Undo</span>
+                </button>
+                <button type="button" class="sel-tool-btn" data-sel-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 7v6h-6"></path><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"></path></svg>
+                  <span>Redo</span>
+                </button>
+              </div>
+
+              <div id="editor-empty-state" class="editor-empty-state" hidden>
+                <svg class="empty-mark" width="44" height="44" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="2" y="2" width="20" height="20" rx="5" fill="#1D2128" stroke="#2B303B" stroke-width="1.2"></rect>
+                  <path d="M7.5 16V8L13.5 16V8" stroke="#3B82F6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+                  <path d="M16.5 9.5L18.5 12L16.5 14.5" stroke="#8B94A5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+                <h2 class="empty-title">NXT Code Editor</h2>
+                <p class="empty-desc">Open a file from the Explorer or start something new.</p>
+                <div class="empty-actions">
+                  <button type="button" id="btn-empty-new" class="action-btn action-btn-primary">New File</button>
+                  <button type="button" id="btn-empty-import" class="action-btn">Import File</button>
+                </div>
+                <div class="empty-shortcuts">
+                  <span>Quick Open <kbd>Ctrl+P</kbd></span>
+                  <span>Outline <kbd>Ctrl+Shift+O</kbd></span>
+                  <span>Save <kbd>Ctrl+S</kbd></span>
+                  <span>Go to Line <kbd>Ctrl+G</kbd></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Toolbar A: Multi-Cursor / Column Editing Controls (directly above Symbols Toolbar B) -->
+            <div id="multicursor-toolbar" class="multicursor-toolbar" role="toolbar" aria-label="Multi-cursor editing controls" hidden></div>
+
+            <!-- Toolbar B: Most-Used Coding Symbols Toolbar -->
+            <div id="symbols-toolbar" class="symbols-toolbar" role="toolbar" aria-label="Coding symbols" hidden></div>
+          </div>
+
+          <!-- Bottom Drawer Resizer (Editor Mode) -->
+          <div id="resizer-console" class="resizer resizer-horizontal" role="separator" aria-orientation="horizontal" aria-label="Resize bottom panel" hidden></div>
+
+          <!-- Collapsible Tabbed Bottom Panel: Problems, Console, Output & Debug Console -->
+          <section id="console-drawer" class="console-drawer" aria-label="Problems, console, output and debug panel" hidden>
+            <div class="pane-header console-header drawer-header">
+              <div class="pane-header-left">
+                <div class="drawer-tabs" role="tablist" aria-label="Bottom panel views">
+                  <button type="button" id="tab-problems" class="drawer-tab" role="tab" aria-selected="false" aria-controls="problems-body" data-bottom-tab="problems">
+                    <span>Problems</span>
+                    <span id="problems-badge" class="drawer-badge tabular" hidden>0</span>
+                  </button>
+                  <button type="button" id="tab-console" class="drawer-tab is-active" role="tab" aria-selected="true" aria-controls="console-body" data-bottom-tab="console">
+                    <span>Console</span>
+                  </button>
+                  <button type="button" id="tab-output" class="drawer-tab" role="tab" aria-selected="false" aria-controls="output-body" data-bottom-tab="output">
+                    <span>Output</span>
+                  </button>
+                  <button type="button" id="tab-debug" class="drawer-tab" role="tab" aria-selected="false" aria-controls="debug-body" data-bottom-tab="debug">
+                    <span>Debug</span>
+                  </button>
+                </div>
+                <span id="console-context-label" class="pane-meta"></span>
+                <div id="console-filters-group" class="console-filters" role="group" aria-label="Filter console output">
+                  <button type="button" class="filter-btn is-active" data-filter="all">All <span id="count-all" class="tabular">0</span></button>
+                  <button type="button" class="filter-btn" data-filter="log">Log</button>
+                  <button type="button" class="filter-btn" data-filter="info">Info</button>
+                  <button type="button" class="filter-btn" data-filter="warn">Warn <span id="count-warn" class="tabular">0</span></button>
+                  <button type="button" class="filter-btn" data-filter="error">Error <span id="count-error" class="tabular">0</span></button>
+                </div>
+                <div id="problems-filters-group" class="console-filters" role="group" aria-label="Filter diagnostics" hidden>
+                  <button type="button" class="pdiag-filter-btn is-active" data-dfilter="all">All <span id="dcount-all" class="tabular">0</span></button>
+                  <button type="button" class="pdiag-filter-btn" data-dfilter="error">Errors <span id="dcount-error" class="tabular">0</span></button>
+                  <button type="button" class="pdiag-filter-btn" data-dfilter="warning">Warnings <span id="dcount-warn" class="tabular">0</span></button>
+                </div>
+              </div>
+              <div class="pane-header-actions">
+                <input type="search" id="nxt-console-search" class="nxt-console-search" placeholder="Filter output..." aria-label="Filter console output" autocomplete="off" />
+                <button type="button" id="nxt-console-wrap-btn" class="icon-btn-sm" title="Toggle output word wrap" aria-label="Toggle word wrap" aria-pressed="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><path d="M3 12h15a3 3 0 1 1 0 6h-4"></path><polyline points="16 16 14 18 16 20"></polyline></svg>
+                </button>
+                <button type="button" id="nxt-console-copy-btn" class="icon-btn-sm" title="Copy visible output" aria-label="Copy output">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                </button>
+                <button type="button" id="btn-console-rerun" class="icon-btn-sm" title="Rerun active JavaScript file" aria-label="Rerun JavaScript" hidden>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                  </svg>
+                </button>
+                <button type="button" id="btn-console-expand" class="icon-btn-sm" title="Expand / restore panel" aria-label="Expand or restore bottom panel">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="15 3 21 3 21 9"></polyline>
+                    <polyline points="9 21 3 21 3 15"></polyline>
+                    <line x1="21" y1="3" x2="14" y2="10"></line>
+                    <line x1="3" y1="21" x2="10" y2="14"></line>
+                  </svg>
+                </button>
+                <button type="button" id="btn-console-clear" class="icon-btn-sm" title="Clear active panel" aria-label="Clear active panel">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <line x1="5.6" y1="5.6" x2="18.4" y2="18.4"></line>
+                  </svg>
+                </button>
+                <button type="button" id="btn-console-close" class="icon-btn-sm" title="Close panel (Ctrl+`)" aria-label="Close bottom panel">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Problems Panel View -->
+            <div id="problems-body" class="problems-body" role="tabpanel" aria-labelledby="tab-problems" hidden>
+              <div id="problems-list" class="problems-list" role="list"></div>
+            </div>
+
+            <!-- Console Panel View -->
+            <div id="console-body" class="console-body" role="tabpanel" aria-labelledby="tab-console">
+              <div id="console-output" class="console-output" role="log" aria-live="polite"></div>
+
+              <form id="console-input-form" class="console-input-row">
+                <span class="console-prompt" aria-hidden="true">&gt;</span>
+                <input
+                  type="text"
+                  id="console-input"
+                  class="console-input"
+                  placeholder="Evaluate JavaScript expression..."
+                  autocomplete="off"
+                  spellcheck="false"
+                  aria-label="JavaScript console input"
+                />
+              </form>
+            </div>
+
+            <!-- Output Log View -->
+            <div id="output-body" class="console-body" role="tabpanel" aria-labelledby="tab-output" hidden>
+              <div id="output-log-list" class="console-output" role="log" aria-live="polite"></div>
+            </div>
+
+            <!-- Debug Console View -->
+            <div id="debug-body" class="console-body" role="tabpanel" aria-labelledby="tab-debug" hidden>
+              <div id="debug-output-list" class="console-output" role="log" aria-live="polite"></div>
+              <form id="debug-input-form" class="console-input-row">
+                <span class="console-prompt" aria-hidden="true">»</span>
+                <input
+                  type="text"
+                  id="debug-input"
+                  class="console-input"
+                  placeholder="Evaluate expression in active sandbox..."
+                  autocomplete="off"
+                  spellcheck="false"
+                  aria-label="Debug console expression input"
+                />
+              </form>
+            </div>
+          </section>
+
+          <!-- Full-Screen Live Preview Workspace (HTML / CSS Run Mode) -->
+          <section id="preview-workspace" class="preview-workspace" aria-label="Live preview workspace" hidden>
+            <div class="preview-topbar">
+              <div class="preview-topbar-left">
+                <button type="button" id="btn-preview-back" class="topbar-btn topbar-btn-secondary preview-back-btn" title="Back to Editor" aria-label="Back to Editor">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                  </svg>
+                  <span>Back</span>
+                </button>
+                <span id="preview-live-status" class="preview-live-status" title="Live preview sandbox active">
+                  <span class="preview-live-dot" aria-hidden="true"></span>
+                  <span class="preview-live-text">Live</span>
+                </span>
+                <span id="preview-entry-label" class="preview-entry-label">index.html</span>
+              </div>
+
+              <div class="preview-topbar-right">
+                <button type="button" id="btn-preview-device" class="preview-tool-btn" aria-expanded="false" aria-controls="device-panel" title="Device preview presets" aria-label="Device preview">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="2" y="4" width="14" height="11" rx="1.5"></rect>
+                    <line x1="6" y1="19" x2="12" y2="19"></line>
+                    <rect x="16" y="9" width="6" height="11" rx="1"></rect>
+                  </svg>
+                  <span id="preview-device-label">Device</span>
+                </button>
+
+                <button type="button" id="btn-preview-switch" class="preview-tool-btn" title="Switch HTML entry file" hidden>
+                  <span>HTML</span>
+                </button>
+
+                <button type="button" id="btn-preview-console" class="preview-tool-btn" aria-pressed="false" title="Toggle preview console" aria-label="Preview console">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="4 17 10 11 4 5"></polyline>
+                    <line x1="12" y1="19" x2="20" y2="19"></line>
+                  </svg>
+                  <span class="preview-tool-label">Console</span>
+                  <span id="preview-console-badge" class="preview-console-badge tabular" hidden>0</span>
+                </button>
+
+                <button type="button" id="btn-preview-refresh" class="icon-btn preview-icon-btn" title="Refresh preview" aria-label="Refresh preview">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="23 4 23 10 17 10"></polyline>
+                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                  </svg>
+                </button>
+
+                <a id="btn-preview-newtab" class="icon-btn preview-icon-btn" target="_blank" rel="noopener noreferrer" title="Open preview externally" aria-label="Open preview externally">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                    <polyline points="15 3 21 3 21 9"></polyline>
+                    <line x1="10" y1="14" x2="21" y2="3"></line>
+                  </svg>
+                </a>
+              </div>
+            </div>
+
+            <!-- Compact Device Preview Selector Panel -->
+            <div id="device-panel" class="device-panel" role="dialog" aria-label="Device preview presets" hidden>
+              <div class="device-panel-top">
+                <div class="device-panel-title-wrap">
+                  <span class="device-panel-title">Device Preview</span>
+                  <span id="device-active-meta" class="device-active-meta tabular">Responsive / Auto</span>
+                </div>
+                <div class="device-panel-actions">
+                  <button type="button" id="btn-device-rotate" class="device-mini-btn" title="Rotate Portrait / Landscape" aria-label="Rotate orientation">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="1 4 1 10 7 10"></polyline>
+                      <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                    </svg>
+                    <span id="device-orient-label">Portrait</span>
+                  </button>
+                  <button type="button" id="btn-device-reset" class="device-mini-btn" title="Reset to Responsive">Reset</button>
+                  <button type="button" id="btn-device-close" class="icon-btn-sm" aria-label="Close device panel">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="18" y1="6" x2="6" y2="18"></line>
+                      <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div id="device-preset-list" class="device-preset-list"></div>
+              <form id="device-custom-form" class="device-custom-row">
+                <label class="device-custom-field">
+                  <span>W</span>
+                  <input type="number" id="device-custom-w" min="240" max="5120" step="1" placeholder="390" inputmode="numeric" aria-label="Custom viewport width" />
+                </label>
+                <span class="device-custom-x" aria-hidden="true">×</span>
+                <label class="device-custom-field">
+                  <span>H</span>
+                  <input type="number" id="device-custom-h" min="240" max="3840" step="1" placeholder="844" inputmode="numeric" aria-label="Custom viewport height" />
+                </label>
+                <button type="submit" class="device-mini-btn is-accent">Apply</button>
+              </form>
+            </div>
+
+            <div id="preview-stage" class="preview-stage">
+              <div id="preview-dim-badge" class="preview-dim-badge tabular" hidden></div>
+              <div id="preview-device-frame" class="preview-device-frame is-responsive">
+                <div id="preview-device-scaler" class="preview-device-scaler">
+                  <iframe
+                    id="preview-iframe"
+                    class="preview-iframe"
+                    title="NXT Code Editor Live Preview"
+                    sandbox="allow-scripts allow-modals allow-forms allow-popups"
+                  ></iframe>
+                </div>
+              </div>
+              <iframe
+                id="svg-preview-iframe"
+                class="preview-iframe svg-preview-iframe"
+                title="NXT Code Editor SVG Live Preview"
+                sandbox=""
+                hidden
+              ></iframe>
+              <div id="svg-preview-error" class="svg-preview-error" hidden>
+                <div class="svg-error-card">
+                  <h3 class="svg-error-title">SVG Syntax Error</h3>
+                  <p id="svg-error-message" class="svg-error-message"></p>
+                  <button type="button" id="btn-svg-error-edit" class="action-btn action-btn-primary">Return to Editor</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Responsive Bottom Console Panel Inside Full-Screen Preview -->
+            <div id="resizer-preview-console" class="resizer resizer-horizontal" role="separator" aria-orientation="horizontal" aria-label="Resize preview console" hidden></div>
+            <div id="preview-console-panel" class="preview-console-panel" hidden>
+              <div class="pane-header console-header">
+                <div class="pane-header-left">
+                  <span class="pane-title">Preview Console</span>
+                  <div class="console-filters" role="group" aria-label="Filter preview console output">
+                    <button type="button" class="preview-filter-btn is-active" data-pfilter="all">All <span id="pcount-all" class="tabular">0</span></button>
+                    <button type="button" class="preview-filter-btn" data-pfilter="warn">Warn <span id="pcount-warn" class="tabular">0</span></button>
+                    <button type="button" class="preview-filter-btn" data-pfilter="error">Error <span id="pcount-error" class="tabular">0</span></button>
+                  </div>
+                </div>
+                <div class="pane-header-actions">
+                  <button type="button" id="btn-pconsole-clear" class="icon-btn-sm" title="Clear console" aria-label="Clear preview console">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9"></circle>
+                      <line x1="5.6" y1="5.6" x2="18.4" y2="18.4"></line>
+                    </svg>
+                  </button>
+                  <button type="button" id="btn-pconsole-close" class="icon-btn-sm" title="Close console and return to full preview" aria-label="Close preview console">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="18" y1="6" x2="6" y2="18"></line>
+                      <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div id="preview-console-output" class="console-output" role="log" aria-live="polite"></div>
+              <form id="preview-console-form" class="console-input-row">
+                <span class="console-prompt" aria-hidden="true">&gt;</span>
+                <input
+                  type="text"
+                  id="preview-console-input"
+                  class="console-input"
+                  placeholder="Evaluate JS inside preview..."
+                  autocomplete="off"
+                  spellcheck="false"
+                  aria-label="Preview JavaScript console input"
+                />
+              </form>
+            </div>
+          </section>
+        </main>
+
+
+      </div>
+
+      <!-- Bottom Status Bar -->
+      <footer class="statusbar" role="contentinfo">
+        <div class="status-left">
+          <span id="status-state" class="status-item status-ready">Ready</span>
+          <div id="nxt-ext-status-slot" class="nxt-ext-status-slot" hidden></div>
+          <button type="button" id="status-diagnostics" class="status-item status-btn tabular" title="Open Problems panel">
+            <span class="diag-err">0 errors</span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span class="diag-warn">0 warnings</span>
+          </button>
+        </div>
+
+        <div class="status-right">
+          <div class="status-zoom-group" role="group" aria-label="Editor zoom">
+            <button type="button" id="status-zoom-out" class="status-item status-btn" title="Zoom Out" aria-label="Zoom out editor">−</button>
+            <button type="button" id="status-zoom-reset" class="status-item status-btn tabular" title="Reset Zoom (14px)" aria-label="Reset editor zoom">14px</button>
+            <button type="button" id="status-zoom-in" class="status-item status-btn" title="Zoom In" aria-label="Zoom in editor">+</button>
+          </div>
+          <button type="button" id="status-cursor" class="status-item status-btn tabular" title="Go to Line (Ctrl+G)">Ln 1, Col 1</button>
+          <button type="button" id="status-indent" class="status-item status-btn tabular" title="Toggle indentation mode">Spaces: 2</button>
+          <span id="status-encoding" class="status-item">UTF-8</span>
+          <span id="status-ext" class="status-item">.html</span>
+          <span id="status-language" class="status-item status-lang">HTML</span>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Hidden Sandbox Runner for Standalone JavaScript Execution -->
+    <iframe
+      id="js-runner-iframe"
+      title="NXT Code JavaScript Runner"
+      sandbox="allow-scripts"
+      hidden
+    ></iframe>
+
+    <!-- Hidden File Input -->
+    <input
+      type="file"
+      id="file-import-input"
+      multiple
+      accept=".html,.htm,.css,.scss,.sass,.less,.js,.mjs,.cjs,.jsx,.ts,.tsx,.json,.xml,.svg,.py,.java,.c,.cpp,.h,.hpp,.cs,.php,.go,.rs,.kt,.swift,.dart,.sql,.yaml,.yml,.toml,.md,.txt,.sh,.bat,.env,.ini,.png,.jpg,.jpeg,.webp,.gif,.ico,.avif"
+      hidden
+    />
+    <input type="file" id="nxt-font-file-input" accept=".ttf,.otf,.woff,.woff2" hidden />
+    <input type="file" id="nxt-ext-icon-input" accept=".png,.jpg,.jpeg,.webp" hidden />
+
+    <!-- Full-Screen Compact Two-Level Category Menu Page (Hamburger) -->
+    <div id="workspace-menu-backdrop" class="workspace-menu-backdrop" hidden></div>
+    <section id="workspace-menu" class="workspace-menu" role="dialog" aria-modal="true" aria-label="NXT Code Menu" hidden>
+      <div class="workspace-menu-header">
+        <div class="wm-header-left">
+          <button type="button" id="wm-btn-back" class="wm-nav-btn" aria-label="Back to Menu" hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+            <span>Back</span>
+          </button>
+          <span id="workspace-menu-title" class="workspace-menu-title">Menu</span>
+        </div>
+        <div class="wm-header-right">
+          <button type="button" id="wm-btn-home" class="wm-nav-btn wm-home-btn" title="Return to Editor" aria-label="Return to Editor">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 10.5L12 3l9 7.5"></path>
+              <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
+            </svg>
+            <span>Editor</span>
+          </button>
+          <button type="button" id="workspace-menu-close" class="icon-btn-sm" aria-label="Close menu">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div id="workspace-menu-body" class="workspace-menu-body"></div>
+    </section>
+
+    <!-- Draggable & Resizable Floating Live Preview Window (3s Hold on Run) -->
+    <section id="floating-preview" class="floating-preview" aria-label="Floating live preview" hidden>
+      <div id="fp-titlebar" class="fp-titlebar">
+        <div class="fp-title-left">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="3" width="20" height="18" rx="2"></rect>
+            <line x1="2" y1="9" x2="22" y2="9"></line>
+          </svg>
+          <span id="fp-title" class="fp-title">index.html</span>
+        </div>
+        <div class="fp-controls">
+          <button type="button" id="fp-btn-refresh" class="fp-ctrl-btn" title="Refresh floating preview" aria-label="Refresh floating preview">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+          </button>
+          <button type="button" id="fp-btn-minimize" class="fp-ctrl-btn" title="Minimize to bottom-right" aria-label="Minimize floating preview">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="5" y1="18" x2="19" y2="18"></line>
+            </svg>
+          </button>
+          <button type="button" id="fp-btn-maximize" class="fp-ctrl-btn" title="Maximize or restore window" aria-label="Maximize or restore floating preview">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="4" width="16" height="16" rx="1.5"></rect>
+            </svg>
+          </button>
+          <button type="button" id="fp-btn-close" class="fp-ctrl-btn fp-ctrl-close" title="Close floating preview" aria-label="Close floating preview">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="fp-body" id="fp-body">
+        <iframe
+          id="fp-iframe"
+          class="fp-iframe"
+          title="NXT Code Floating Live Preview"
+          sandbox="allow-scripts allow-modals allow-forms allow-popups"
+        ></iframe>
+        <iframe
+          id="fp-svg-iframe"
+          class="fp-iframe fp-svg-iframe"
+          title="NXT Code Floating SVG Preview"
+          sandbox=""
+          hidden
+        ></iframe>
+        <div id="fp-svg-error" class="fp-svg-error" hidden>
+          <span id="fp-svg-error-msg">Invalid SVG syntax</span>
+        </div>
+        <div id="fp-drag-shield" class="fp-drag-shield" hidden></div>
+      </div>
+      <div id="fp-resize-se" class="fp-resize-handle fp-resize-se" role="separator" aria-label="Resize floating preview">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <line x1="11" y1="3" x2="3" y2="11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></line>
+          <line x1="11" y1="7" x2="7" y2="11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></line>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Explorer / Mobile Actions Context Menu -->
+    <div id="context-menu" class="context-menu" role="menu" hidden></div>
+
+    <!-- Custom NXT Interactive Color Picker Popover -->
+    <div id="color-picker-popover" class="color-picker-popover" role="dialog" aria-label="NXT Color Picker" hidden>
+      <div class="cp-header">
+        <span class="cp-title">Color Picker</span>
+        <button type="button" id="cp-close-btn" class="icon-btn-sm" aria-label="Close color picker">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="cp-suggestion-note" class="cp-suggestion-note" hidden></div>
+      <div class="cp-canvas-wrap">
+        <canvas id="cp-sv-canvas" class="cp-sv-canvas" width="236" height="144"></canvas>
+        <span id="cp-sv-thumb" class="cp-sv-thumb" aria-hidden="true"></span>
+      </div>
+      <div class="cp-sliders">
+        <label class="cp-slider-row">
+          <span class="cp-slider-label">Hue</span>
+          <input type="range" id="cp-hue-slider" class="cp-slider cp-hue-slider" min="0" max="360" step="1" value="217" aria-label="Hue" />
+        </label>
+        <label class="cp-slider-row">
+          <span class="cp-slider-label">Opacity</span>
+          <div class="cp-alpha-track">
+            <input type="range" id="cp-alpha-slider" class="cp-slider cp-alpha-slider" min="0" max="1" step="0.01" value="1" aria-label="Opacity" />
+          </div>
+        </label>
+      </div>
+      <div class="cp-preview-row">
+        <div class="cp-swatch-frame">
+          <div id="cp-preview-swatch" class="cp-preview-swatch"></div>
+        </div>
+        <input type="text" id="cp-hex-input" class="cp-hex-input" value="#3B82F6" maxlength="9" spellcheck="false" autocomplete="off" aria-label="Hex color value" />
+        <button type="button" id="cp-copy-btn" class="cp-mini-btn" title="Copy HEX value">Copy</button>
+      </div>
+      <div class="cp-footer">
+        <button type="button" id="cp-cancel-btn" class="action-btn cp-btn">Cancel</button>
+        <button type="button" id="cp-apply-btn" class="action-btn action-btn-primary cp-btn">Apply</button>
+      </div>
+    </div>
+
+    <!-- Quick Open / Document Outline Palette -->
+    <div id="palette-overlay" class="palette-overlay" hidden>
+      <div class="palette-dialog" role="dialog" aria-modal="true" aria-labelledby="palette-input">
+        <div class="palette-input-wrap">
+          <span id="palette-prefix" class="palette-prefix" aria-hidden="true"></span>
+          <input type="text" id="palette-input" class="palette-input" placeholder="Search files..." autocomplete="off" spellcheck="false" aria-label="Quick command input" />
+        </div>
+        <div id="palette-results" class="palette-results" role="listbox"></div>
+      </div>
+    </div>
+
+    <!-- Modal Overlay -->
+    <div id="modal-overlay" class="modal-overlay" hidden>
+      <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-header">
+          <h2 id="modal-title" class="modal-title">Dialog</h2>
+          <button type="button" id="modal-close-btn" class="icon-btn-sm" aria-label="Close dialog">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div id="modal-body" class="modal-body"></div>
+        <div id="modal-footer" class="modal-footer"></div>
+      </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <script type="module" src="/nxt-polyfills.js"></script>
+    <script type="module" src="/script.js"></script>
+    <script type="module" src="/nxt-upgrade.js"></script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "DraftCode",
+  "description": "A professional browser-based code editor powered by Monaco Editor with syntax highlighting, IntelliSense, file explorer, local persistence, split live preview, and an interactive JS console.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
